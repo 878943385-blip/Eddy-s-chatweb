@@ -1,0 +1,7 @@
+node_modules/
+weiliao.db
+weiliao.db-wal
+weiliao.db-shm
+uploads/
+.workbuddy/
+.DS_Store

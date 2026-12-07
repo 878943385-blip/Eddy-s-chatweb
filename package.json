@@ -1,0 +1,13 @@
+{
+  "name": "weiliao",
+  "version": "1.0.0",
+  "description": "微聊 - 简洁的社交网站：加好友、聊天通话、朋友圈",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "socket.io": "^4.8.4"
+  }
+}

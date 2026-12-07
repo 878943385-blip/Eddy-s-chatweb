@@ -1,0 +1,11 @@
+# Render 一键部署蓝图
+services:
+  - type: web
+    name: weiliao
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

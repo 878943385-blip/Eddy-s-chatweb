@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>微聊</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  .logo-mark { width: 64px; height: 64px; border-radius: 16px; background: #07C160; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 16px; }
+</style>
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="logo-mark">微</div>
+    <h1 id="formTitle">登录微聊</h1>
+    <p class="sub">简洁的聊天与朋友圈</p>
+    <input id="username" placeholder="用户名" autocomplete="username">
+    <input id="password" type="password" placeholder="密码" autocomplete="current-password">
+    <div id="nicknameRow" style="display:none">
+      <input id="nickname" placeholder="昵称（好友看到的名字）" maxlength="20">
+    </div>
+    <div class="login-msg" id="msg"></div>
+    <button class="btn" id="submitBtn">登录</button>
+    <div class="login-switch">
+      <span id="switchText">还没有账号？</span><a id="switchLink">注册一个</a>
+    </div>
+  </div>
+</div>
+<script>
+  let mode = 'login';
+  const $ = (id) => document.getElementById(id);
+  function setMode(m) {
+    mode = m;
+    $('formTitle').textContent = m === 'login' ? '登录微聊' : '注册微聊';
+    $('submitBtn').textContent = m === 'login' ? '登录' : '注册';
+    $('nicknameRow').style.display = m === 'login' ? 'none' : 'block';
+    $('switchText').textContent = m === 'login' ? '还没有账号？' : '已有账号？';
+    $('switchLink').textContent = m === 'login' ? '注册一个' : '去登录';
+    $('msg').textContent = '';
+  }
+  $('switchLink').onclick = () => setMode(mode === 'login' ? 'register' : 'login');
+  $('password').addEventListener('keydown', e => { if (e.key === 'Enter') $('submitBtn').click(); });
+  $('nickname').addEventListener('keydown', e => { if (e.key === 'Enter') $('submitBtn').click(); });
+  $('submitBtn').onclick = async () => {
+    const username = $('username').value.trim();
+    const password = $('password').value;
+    if (!username || !password) { $('msg').textContent = '请填写用户名和密码'; return; }
+    const body = { username, password };
+    if (mode === 'register') body.nickname = $('nickname').value.trim();
+    const res = await fetch('/api/' + mode, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!data.ok) { $('msg').textContent = data.msg || '操作失败'; return; }
+    if (mode === 'register') {
+      $('msg').textContent = '';
+      setMode('login');
+      $('username').value = username;
+      const r2 = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const d2 = await r2.json();
+      if (d2.ok) { localStorage.setItem('weiliao_token', d2.token); location.href = '/app.html'; }
+      else $('msg').textContent = '注册成功，请登录';
+    } else {
+      localStorage.setItem('weiliao_token', data.token);
+      location.href = '/app.html';
+    }
+  };
+</script>
+</body>
+</html>
